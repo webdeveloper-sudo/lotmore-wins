@@ -3,6 +3,7 @@ import { partnerLoginOtpRequestSchema } from '@lotmorewins/validation';
 import type { PartnerLoginOtpResponse } from '@lotmorewins/types';
 import prisma from '@/lib/prisma';
 import { sendPartnerOtp } from '@/lib/partner-otp';
+import { ensureReviewPartner } from '@/lib/partner-account-deletion';
 import { fail, handleRouteError, ok, readJson, validationError } from '@/lib/api-response';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,10 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return validationError(parsed.error);
     const { kind, value } = parsed.data.identifier;
 
-    const partner = await prisma.partner.findUnique({ where: kind === 'email' ? { email: value } : { mobile: value } });
+    // The review account comes back if a reviewer deleted it (see ensureReviewPartner).
+    const partner =
+      (await prisma.partner.findUnique({ where: kind === 'email' ? { email: value } : { mobile: value } })) ??
+      (kind === 'email' ? await ensureReviewPartner(value) : null);
     if (!partner) {
       return fail(
         404,

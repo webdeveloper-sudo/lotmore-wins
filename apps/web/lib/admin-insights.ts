@@ -147,6 +147,7 @@ const partnerListSelect = {
   createdAt: true,
   dateOfBirth: true,
   dobChangedAt: true,
+  deletedAt: true,
   ...referredBySelect,
   _count: { select: { directBills: true, referredBills: true } },
 } satisfies Prisma.PartnerSelect;
@@ -218,6 +219,7 @@ function toListItem(p: PartnerListRow, balance: number, shares: number, cash: nu
     createdAt: p.createdAt.toISOString(),
     dateOfBirth: toDateOnly(p.dateOfBirth),
     birthdayBonusToday: isBirthday(p.dateOfBirth) && !dobChangedRecently(p.dobChangedAt),
+    deletedAt: p.deletedAt?.toISOString() ?? null,
   };
 }
 

@@ -18,6 +18,11 @@ export const PARTNER_STATUS: Record<PartnerStatus, { label: string; tone: Tone }
   REJECTED: { label: 'Rejected', tone: 'neutral' },
 };
 
+/** A partner's status badge: "Deleted" when they deleted the account themselves (status alone says Suspended). */
+export function partnerStatusBadge(p: { status: PartnerStatus; deletedAt?: string | null }): { label: string; tone: Tone } {
+  return p.deletedAt ? { label: 'Deleted', tone: 'neutral' } : PARTNER_STATUS[p.status];
+}
+
 export const REFERRED_BY_LABEL: Record<ReferredByType, string> = {
   PARTNER: 'Partner',
   OUTLET: 'Outlet',

@@ -14,7 +14,7 @@ import { HttpError } from './auth';
  * with registration codes (keyed by mobile/email) or with each other.
  */
 
-export type PartnerOtpPurpose = 'login' | 'transfer';
+export type PartnerOtpPurpose = 'login' | 'transfer' | 'delete';
 
 const OTP_VALIDITY_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
@@ -23,6 +23,7 @@ const MAX_ACTIVE_OTPS = 5;
 const MAX_ATTEMPTS = 5;
 
 export function partnerOtpKey(purpose: PartnerOtpPurpose, partnerId: string): string {
+  if (purpose === 'delete') return `partner-delete:${partnerId}`;
   return purpose === 'login' ? `partner-login:${partnerId}` : `wallet-transfer:${partnerId}`;
 }
 

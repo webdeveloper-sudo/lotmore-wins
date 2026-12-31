@@ -32,6 +32,7 @@ const OTP_WORDING: Record<NonNullable<SendOtpOptions['purpose']>, { heading: str
   registration: { heading: 'Partner Onboarding', action: 'complete your partner registration', label: 'registration' },
   login: { heading: 'Partner Sign-in', action: 'sign in to your partner account', label: 'sign-in' },
   transfer: { heading: 'Wallet Transfer', action: 'confirm sending points from your wallet', label: 'wallet transfer' },
+  delete: { heading: 'Account Deletion', action: 'confirm deleting your partner account', label: 'account deletion' },
 };
 
 /**

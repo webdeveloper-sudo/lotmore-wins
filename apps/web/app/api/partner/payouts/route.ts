@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requirePartnerId } from '@/lib/auth';
+import { requireLivePartnerId } from '@/lib/partner-account-deletion';
 import { getPartnerWallet } from '@/lib/points';
 import { fail, handleRouteError, ok } from '@/lib/api-response';
 
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: NextRequest) {
   try {
-    return ok((await getPartnerWallet(requirePartnerId(req), 1)).cash);
+    return ok((await getPartnerWallet((await requireLivePartnerId(req)), 1)).cash);
   } catch (error) {
     return handleRouteError(error, 'GET /api/partner/payouts');
   }

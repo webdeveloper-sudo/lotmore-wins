@@ -1,6 +1,11 @@
 import type { InviteApp, InviteInfo, ReferralCheck } from '@lotmorewins/invite';
 import type {
   ApiResponse,
+  AdminDeletionFeedbackItem,
+  AdminDeletionFeedbackSummary,
+  PartnerDeleteAccountPayload,
+  PartnerDeleteAccountResult,
+  PartnerWebDeleteAccountPayload,
   HealthCheckResponse,
   WalletTransferOtpPayload,
   CreateRedeemQrPayload,
@@ -337,6 +342,24 @@ export class ApiClient {
     return this.patch<ApiResponse<PartnerOnboardingResponse>>('/partner/me', payload);
   }
 
+  /**
+   * The signed-in partner deletes their own account: personal details are erased, the QR codes
+   * stop working and the session ends. Cannot be undone.
+   */
+  public deletePartnerAccount(payload: PartnerDeleteAccountPayload): Promise<ApiResponse<PartnerDeleteAccountResult>> {
+    return this.post<ApiResponse<PartnerDeleteAccountResult>>('/partner/account-deletion', payload, { timeoutMs: 30000 });
+  }
+
+  /** Website delete page, step 1 (no session): sends a code to the account's registered contact. */
+  public sendPartnerDeletionOtp(payload: { identifier: string }): Promise<ApiResponse<PartnerLoginOtpResponse>> {
+    return this.post<ApiResponse<PartnerLoginOtpResponse>>('/partner/account-deletion/otp', payload, { timeoutMs: 30000 });
+  }
+
+  /** Website delete page, step 2: the code plus the confirmation deletes the account. */
+  public deletePartnerAccountWithOtp(payload: PartnerWebDeleteAccountPayload): Promise<ApiResponse<PartnerDeleteAccountResult>> {
+    return this.post<ApiResponse<PartnerDeleteAccountResult>>('/partner/account-deletion/web', payload, { timeoutMs: 30000 });
+  }
+
   /** Public: the first-purchase and birthday offers advertised during registration. */
   public getPartnerOffers(): Promise<ApiResponse<PartnerOffers>> {
     return this.get<ApiResponse<PartnerOffers>>('/partner/offers');
@@ -465,6 +488,16 @@ export class ApiClient {
 
   public listAdminPartners(query: AdminPartnerListQuery = {}): Promise<PaginatedResponse<AdminPartnerListItem>> {
     return this.get<PaginatedResponse<AdminPartnerListItem>>('/admin/partners', { params: { ...query } });
+  }
+
+  /** Partners who deleted their account and why (no personal details). */
+  public listAdminDeletionFeedback(
+    query: { page?: number; limit?: number } = {}
+  ): Promise<PaginatedResponse<AdminDeletionFeedbackItem> & { summary: AdminDeletionFeedbackSummary }> {
+    return this.get<PaginatedResponse<AdminDeletionFeedbackItem> & { summary: AdminDeletionFeedbackSummary }>(
+      '/admin/partners/deletion-feedback',
+      { params: { ...query } }
+    );
   }
 
   public getAdminPartner(id: string): Promise<ApiResponse<AdminPartnerDetail>> {

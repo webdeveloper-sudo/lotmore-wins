@@ -10,6 +10,7 @@ export function PartnerTabs() {
   const tabs = [
     { href: '/partners', label: 'All partners', active: pathname === '/partners' },
     { href: '/partners/birthdays', label: 'Today’s birthdays', active: pathname.startsWith('/partners/birthdays') },
+    { href: '/partners/deletion-feedback', label: 'Deletion feedback', active: pathname.startsWith('/partners/deletion-feedback') },
   ];
   return (
     <nav aria-label="Partner sections" className="mb-6 flex gap-1 border-b border-stone-200">

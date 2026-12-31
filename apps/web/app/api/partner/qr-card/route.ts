@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import type { PartnerQrCardResponse } from '@lotmorewins/types';
 import prisma from '@/lib/prisma';
-import { requirePartnerId } from '@/lib/auth';
+import { requireLivePartnerId } from '@/lib/partner-account-deletion';
 import { renderQrCard } from '@/lib/qr-card';
 import { fail, handleRouteError, ok } from '@/lib/api-response';
 
@@ -15,7 +15,7 @@ const LABELS = { DEFAULT_DISCOUNT: 'Personal Discount QR', REFERRAL: 'Referral Q
  */
 export async function GET(req: NextRequest) {
   try {
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const type = req.nextUrl.searchParams.get('type');
     if (type !== 'DEFAULT_DISCOUNT' && type !== 'REFERRAL') {
       return fail(400, 'type must be DEFAULT_DISCOUNT or REFERRAL', 'VALIDATION_ERROR');

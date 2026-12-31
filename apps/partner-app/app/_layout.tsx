@@ -2,11 +2,12 @@ import '../global.css';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { AuthGate } from '../components/AuthGate';
+import { isAccountDeletedError, leaveDeletedAccount } from '../lib/account-deleted';
 import { colors, fonts } from '../theme/tokens';
 
 // Only the four weights the design uses; importing the package index would bundle all 18.
@@ -18,7 +19,18 @@ const POPPINS = {
 };
 
 export default function RootLayout() {
-  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } }));
+  const [queryClient] = useState(() => {
+    // A session whose account was deleted elsewhere (another phone, the website) signs out here.
+    const onError = (error: unknown) => {
+      if (isAccountDeletedError(error)) void leaveDeletedAccount(client);
+    };
+    const client: QueryClient = new QueryClient({
+      queryCache: new QueryCache({ onError }),
+      mutationCache: new MutationCache({ onError }),
+      defaultOptions: { queries: { retry: (count, error) => !isAccountDeletedError(error) && count < 1, staleTime: 30_000 } },
+    });
+    return client;
+  });
   const [fontsLoaded, fontError] = useFonts(POPPINS);
 
   // Refetch stale data when the app returns to the foreground (e.g. after a push arrived in the background).
@@ -59,6 +71,7 @@ export default function RootLayout() {
             <Stack.Screen name="invite/[code]" options={{ animation: 'none' }} />
             <Stack.Screen name="notifications" />
             <Stack.Screen name="notification/[id]" />
+            <Stack.Screen name="delete-account" options={{ gestureEnabled: false }} />
             <Stack.Screen name="(auth)" />
           </Stack>
         </QueryClientProvider>

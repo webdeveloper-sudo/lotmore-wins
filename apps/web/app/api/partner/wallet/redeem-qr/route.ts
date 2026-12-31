@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
+import { requireLivePartnerId } from '@/lib/partner-account-deletion';
 import { redeemQrCreateSchema } from '@lotmorewins/validation';
-import { HttpError, requirePartnerId } from '@/lib/auth';
+import { HttpError } from '@/lib/auth';
 import { createRedeemQr } from '@/lib/redemptions';
 import { handleRouteError, ok, validationError } from '@/lib/api-response';
 
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   try {
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const text = await req.text();
     let body: unknown = {};
     if (text.trim()) {

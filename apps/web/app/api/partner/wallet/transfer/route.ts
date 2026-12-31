@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { walletTransferSchema } from '@lotmorewins/validation';
-import { requirePartnerId } from '@/lib/auth';
+import { requireLivePartnerId } from '@/lib/partner-account-deletion';
 import { sendWalletTransfer } from '@/lib/wallet-transfers';
 import { pushNotification } from '@/lib/partner-notifications';
 import { handleRouteError, ok, readJson, validationError } from '@/lib/api-response';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   try {
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const parsed = walletTransferSchema.safeParse(await readJson(req));
     if (!parsed.success) return validationError(parsed.error);
 

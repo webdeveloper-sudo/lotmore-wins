@@ -19,7 +19,7 @@ import { PartnerAccessPanel } from '@/components/admin/partner-cash';
 import { PartnerReferralHistory } from '@/components/admin/partner-referral-history';
 import { PARTNER_CATEGORY } from '@/components/admin/revised-labels';
 import { adminApi, errorMessage, useAdminQuery } from '@/lib/admin-client';
-import { PARTNER_STATUS, QR_TYPE_LABEL, REFERRED_BY_LABEL, WALLET_ENTRY_LABEL } from '@/lib/admin-labels';
+import { partnerStatusBadge, QR_TYPE_LABEL, REFERRED_BY_LABEL, WALLET_ENTRY_LABEL } from '@/lib/admin-labels';
 import { formatDate, formatDateTime, formatINR, formatNumber, formatRelative } from '@/lib/format';
 
 const PAGE_SIZE = 25;
@@ -213,7 +213,7 @@ function PartnerDetailView({ id }: { id: string }) {
     );
   }
 
-  const status = PARTNER_STATUS[p.status];
+  const status = partnerStatusBadge(p);
   const location = [p.city, p.state].filter(Boolean).join(', ');
   const t = p.referralTracking;
   const s = activity.data?.summary;
@@ -448,7 +448,14 @@ function PartnerDetailView({ id }: { id: string }) {
         </div>
 
         <div className="space-y-6">
-          <PartnerAccessPanel key={`${p.status}-${p.category}`} partner={p} onSaved={(updated) => setData(() => updated)} />
+          {p.deletedAt ? (
+            <Alert tone="info">
+              This partner deleted their account on {formatDate(p.deletedAt)}. Their personal details were erased and both QR codes
+              were revoked. The account cannot be reactivated; they can register again as a new partner.
+            </Alert>
+          ) : (
+            <PartnerAccessPanel key={`${p.status}-${p.category}`} partner={p} onSaved={(updated) => setData(() => updated)} />
+          )}
 
           <Panel>
             <PanelHeader

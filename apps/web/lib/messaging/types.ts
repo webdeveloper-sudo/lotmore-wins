@@ -7,7 +7,7 @@ export interface SendOtpOptions {
   name?: string;
   otp: string;
   /** What the code is for; changes only the email wording. Defaults to registration. */
-  purpose?: 'registration' | 'login' | 'transfer';
+  purpose?: 'registration' | 'login' | 'transfer' | 'delete';
 }
 
 export interface SendInvoiceOptions {

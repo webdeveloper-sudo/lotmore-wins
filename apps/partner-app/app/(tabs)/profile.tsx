@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -26,6 +27,7 @@ import {
 } from '../../components/ui';
 import { useAuthStore } from '../../store/auth-store';
 import { useSignOut } from '../../lib/use-sign-out';
+import { isAccountDeletedError, leaveDeletedAccount } from '../../lib/account-deleted';
 import { describeError } from '../../lib/queries';
 import { dobInputToIso, isoToDobInput } from '../../lib/dates';
 import { formatDate } from '../../lib/format';
@@ -45,12 +47,13 @@ interface PendingVerification {
 
 /**
  * Profile: every detail collected at registration is editable here, plus the profile photo,
- * followed by sign out and the app version. (There is no UPI ID: the wallet is spent in the app.)
+ * followed by sign out, delete account (App Store guideline 5.1.1(v)) and the app version. (There is no UPI ID: the wallet is spent in the app.)
  */
 export default function ProfileScreen() {
   const router = useRouter();
   const { partner, updatePartner } = useAuthStore();
   const signOut = useSignOut();
+  const queryClient = useQueryClient();
 
   const [name, setName] = useState(partner?.name ?? '');
   const [email, setEmail] = useState(partner?.email ?? '');
@@ -77,8 +80,10 @@ export default function ProfileScreen() {
     apiClient
       .getPartnerMe()
       .then((res) => updatePartner(res.data.partner))
-      .catch(() => {});
-  }, [updatePartner]);
+      .catch((err) => {
+        if (isAccountDeletedError(err)) void leaveDeletedAccount(queryClient);
+      });
+  }, [updatePartner, queryClient]);
 
   // Re-seed the form when the stored profile changes (after a save or a refresh), keeping unsaved typing otherwise.
   const profileKey = partner ? JSON.stringify([partner.name, partner.email, partner.mobile, partner.city, partner.state, partner.pincode, partner.dateOfBirth, partner.upiId]) : '';
@@ -324,6 +329,24 @@ export default function ProfileScreen() {
             icon={<Ionicons name="log-out-outline" size={18} color={colors.danger} />}
             onPress={signOut}
           />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Delete account"
+            accessibilityHint="Opens the page to permanently delete your account"
+            onPress={() => router.push('/delete-account')}
+            style={({ pressed }) => [styles.deleteRow, pressed && { opacity: 0.75 }]}
+          >
+            <Ionicons name="trash-outline" size={18} color={colors.danger} />
+            <View style={styles.deleteText}>
+              <Txt variant="bodyMedium" tone="danger">
+                Delete account
+              </Txt>
+              <Txt variant="caption" tone="muted">
+                Permanently erase your account and personal details
+              </Txt>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
           <Txt variant="caption" tone="muted" align="center">
             Lot More Wins Partner · Version {Constants.expoConfig?.version ?? '—'}
           </Txt>
@@ -375,6 +398,18 @@ const styles = StyleSheet.create({
   group: { marginTop: space.lg },
   save: { marginTop: space.lg },
   footer: { marginTop: space.xxxl, gap: space.md },
+  deleteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingVertical: space.md,
+    paddingHorizontal: space.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(232,138,128,0.25)',
+    backgroundColor: colors.dangerSoft,
+  },
+  deleteText: { flex: 1, gap: 2 },
   backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'center', padding: space.xl },
   sheet: {
     backgroundColor: colors.surface,

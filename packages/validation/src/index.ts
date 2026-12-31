@@ -828,6 +828,47 @@ export const partnerLoginSchema = z.object({
   otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code'),
 });
 
+// ============================================================================
+// Partner account deletion (App Store guideline 5.1.1(v), Google Play data deletion)
+// ============================================================================
+
+/** Reasons offered on the delete-account pages (app and website), in display order. */
+export const PARTNER_DELETION_REASONS = [
+  { code: 'NO_OUTLETS_NEARBY', label: 'Not enough outlets near me' },
+  { code: 'OFFERS_NOT_USEFUL', label: 'The offers aren’t useful to me' },
+  { code: 'TOO_MANY_NOTIFICATIONS', label: 'Too many notifications' },
+  { code: 'PRIVACY', label: 'Privacy concerns' },
+  { code: 'HARD_TO_USE', label: 'The app is hard to use' },
+  { code: 'OTHER_ACCOUNT', label: 'I have another account' },
+  { code: 'OTHER', label: 'Something else' },
+] as const;
+
+export type PartnerDeletionReason = (typeof PARTNER_DELETION_REASONS)[number]['code'];
+
+const deletionReasonCodes = PARTNER_DELETION_REASONS.map((r) => r.code) as [PartnerDeletionReason, ...PartnerDeletionReason[]];
+
+/** What every delete request carries: the typed confirmation and the optional feedback. */
+const partnerDeletionFields = {
+  confirm: z.literal('DELETE', { errorMap: () => ({ message: 'Type DELETE to confirm' }) }),
+  reasons: z.array(z.enum(deletionReasonCodes)).max(PARTNER_DELETION_REASONS.length).default([]),
+  comment: z
+    .string()
+    .trim()
+    .max(500, 'Please keep it under 500 characters')
+    .optional()
+    .transform((v) => (v ? v : undefined)),
+};
+
+/** DELETE /api/partner/me: the signed-in partner deletes their own account. */
+export const partnerDeleteAccountSchema = z.object(partnerDeletionFields);
+
+/** Website delete page, step 2: the registered mobile or email, the emailed code and the confirmation. */
+export const partnerWebDeleteAccountSchema = z.object({
+  identifier: partnerLoginIdentifierSchema,
+  otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code'),
+  ...partnerDeletionFields,
+});
+
 /**
  * Partner sign-in with a password: only Partner App versions from before code sign-in (v1.0.0, still
  * installed as APKs) send it. The current app signs in with a code only.

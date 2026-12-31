@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import { HttpError } from '@/lib/auth';
 import { activeQrInclude, partnerSession } from '@/lib/partners';
 import { consumePartnerOtp, reviewLoginOtp } from '@/lib/partner-otp';
+import { ensureReviewPartner } from '@/lib/partner-account-deletion';
 import { fail, handleRouteError, ok, readJson, validationError } from '@/lib/api-response';
 import {
   RATE_LIMIT_RETRY_AFTER_SEC,
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
       const reviewOtp = identifier.kind === 'email' ? reviewLoginOtp(identifier.value) : null;
       if (!reviewOtp) await assertLoginAllowed('partner', identifier.value, ip);
 
-      partner = await findPartner(identifier);
+      partner = (await findPartner(identifier)) ?? (reviewOtp ? await ensureReviewPartner(identifier.value) : null);
       if (!partner) {
         if (!reviewOtp) await recordLoginFailure('partner', identifier.value, ip);
         return fail(400, 'This code is not valid. Please request a new one.', 'OTP_INVALID');

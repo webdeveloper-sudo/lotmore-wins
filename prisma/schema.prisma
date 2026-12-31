@@ -114,6 +114,9 @@ model Partner {
   category            PartnerCategory @default(NON_ACHARIYA)
   /// UPI ID (name@handle) cash reward payouts are paid to. Payouts are blocked while it is null.
   upiId               String?         @map("upi_id")
+  /// The partner deleted the account themselves (app or website): personal details are erased,
+  /// the QR codes are revoked and it can never be reactivated. Bills stay for the accounts.
+  deletedAt           DateTime?       @map("deleted_at")
   createdAt           DateTime        @default(now()) @map("created_at")
   updatedAt           DateTime        @updatedAt @map("updated_at")
 
@@ -136,6 +139,25 @@ model Partner {
   transfersIn    WalletTransfer[]   @relation("TransferTo")
 
   @@map("partners")
+}
+
+/// Why a partner deleted their account. Holds no personal details: it outlives the erased account.
+model PartnerDeletionFeedback {
+  id            String   @id @default(uuid())
+  /// Partner code of the deleted account (the erased account keeps the same code).
+  partnerCode   String   @map("partner_code")
+  /// Reason codes picked on the delete page (PARTNER_DELETION_REASONS); empty = none picked.
+  reasons       String[]
+  comment       String?
+  /// APP (in the Partner App) or WEB (the website's delete page).
+  source        String
+  /// Wallet balance given up (points) and when they joined.
+  balancePoints Decimal  @default(0) @map("balance_points") @db.Decimal(14, 2)
+  joinedAt      DateTime @map("joined_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("partner_deletion_feedback")
 }
 
 model QRCode {

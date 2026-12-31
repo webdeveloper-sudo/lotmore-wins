@@ -5,7 +5,7 @@ import { Bullets, P, Section, Sub, useDocumentTitle } from '../components/Legal'
 import { Footer } from '../sections/DownloadCta';
 
 const EFFECTIVE_DATE = '22 October 2026';
-const LAST_UPDATED = '22 October 2026';
+const LAST_UPDATED = '24 December 2026';
 
 const SECTIONS = [
   { id: 'introduction', title: '1. Introduction' },
@@ -361,9 +361,17 @@ export default function PrivacyPolicy() {
               non-identifiable, subject to applicable legal obligations and permitted exceptions.
             </P>
             <P>
-              You may request deletion of your account or personal information through our designated contact channel. Account
-              deletion may affect access to outstanding benefits, referral records and gift cards, subject to applicable law and the
-              relevant programme terms.
+              You can delete your partner account yourself at any time: in the Partner App, open the Profile tab and tap “Delete
+              account”, or, without the app, use our{' '}
+              <Link to="/delete-account" className="text-gilt underline-offset-4 hover:text-gilt-bright hover:underline">
+                account deletion page
+              </Link>
+              . Deletion takes effect immediately: your name, mobile number, email address, address, date of birth and photo are erased,
+              your QR codes stop working, and your wallet balance, referral progress and any outstanding benefits are forfeited.
+            </P>
+            <P>
+              Records of bills made at outlets are kept without your personal details, linked only to your former partner code, as
+              accounting and tax rules require. Any reasons you choose to give for leaving are stored without personal details.
             </P>
             <P>Certain information may need to be retained for a lawful period or purpose even after an account is closed.</P>
           </Section>

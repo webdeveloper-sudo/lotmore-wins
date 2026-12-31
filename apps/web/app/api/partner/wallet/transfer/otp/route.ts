@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { walletTransferOtpSchema } from '@lotmorewins/validation';
 import type { WalletTransferOtpResponse } from '@lotmorewins/types';
-import { requirePartnerId } from '@/lib/auth';
+import { requireLivePartnerId } from '@/lib/partner-account-deletion';
 import { requestTransferOtp } from '@/lib/wallet-transfers';
 import { handleRouteError, ok, readJson, validationError } from '@/lib/api-response';
 
@@ -15,7 +15,7 @@ export const maxDuration = 30;
  */
 export async function POST(req: NextRequest) {
   try {
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const parsed = walletTransferOtpSchema.safeParse(await readJson(req));
     if (!parsed.success) return validationError(parsed.error);
     const sent: WalletTransferOtpResponse = await requestTransferOtp(partnerId, parsed.data.mobile, parsed.data.points);

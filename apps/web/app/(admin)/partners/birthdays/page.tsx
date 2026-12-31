@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Panel } from '@/components/ui/panel';
 import { Pagination, SkeletonRows, TBody, TD, TH, THead, TR, Table, TableScroll } from '@/components/ui/table';
 import { adminApi, useAdminQuery, useDebounced } from '@/lib/admin-client';
-import { PARTNER_STATUS } from '@/lib/admin-labels';
+import { PARTNER_STATUS, partnerStatusBadge } from '@/lib/admin-labels';
 import { formatDate, formatNumber, initials } from '@/lib/format';
 
 const PAGE_SIZE = 50;
@@ -189,7 +189,7 @@ export default function PartnerBirthdaysPage() {
                           <p className="text-stone-800">{PARTNER_CATEGORY[p.category]}</p>
                         </TD>
                         <TD>
-                          <Badge tone={PARTNER_STATUS[p.status].tone}>{PARTNER_STATUS[p.status].label}</Badge>
+                          <Badge tone={partnerStatusBadge(p).tone}>{partnerStatusBadge(p).label}</Badge>
                         </TD>
                         <TD className="whitespace-nowrap text-stone-500">{formatDate(p.createdAt)}</TD>
                       </TR>

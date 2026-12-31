@@ -50,3 +50,7 @@ apps/partner-app/assets/appstore-build-assets/
 apps/outlet-admin-app/assets/playstore-build-assets/
 apps/outlet-admin-app/assets/Screenshot*
 Screenshot*
+
+# Private data backups and apps the Partner App build does not use
+hope-merchants-backup/
+apps/merchant-app/

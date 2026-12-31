@@ -33,6 +33,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (!UUID.test(id)) return fail(404, 'Partner not found', 'PARTNER_NOT_FOUND');
     const parsed = adminPartnerUpdateSchema.safeParse(await readJson(req));
     if (!parsed.success) return validationError(parsed.error);
+    // A partner who deleted their account cannot be reactivated or edited: their details are gone.
+    const current = await prisma.partner.findUnique({ where: { id }, select: { deletedAt: true } });
+    if (current?.deletedAt) {
+      return fail(409, 'This partner deleted their account, so it cannot be changed. They can register again as a new partner.', 'PARTNER_DELETED');
+    }
     const updated = await prisma.partner.updateMany({
       where: { id },
       data: parsed.data,

@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import type { PartnerLatestBill } from '@lotmorewins/types';
 import prisma from '@/lib/prisma';
-import { requirePartnerId } from '@/lib/auth';
+import { requireLivePartnerId } from '@/lib/partner-account-deletion';
 import { handleRouteError, ok } from '@/lib/api-response';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: NextRequest) {
   try {
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const bill = await prisma.bill.findFirst({
       where: { partnerId, transactionType: { in: ['DIRECT_PARTNER', 'WALLET_REDEEM'] } },
       orderBy: { createdAt: 'desc' },

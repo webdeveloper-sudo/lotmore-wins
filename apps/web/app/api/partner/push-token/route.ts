@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { pushTokenSchema } from '@lotmorewins/validation';
 import prisma from '@/lib/prisma';
-import { requirePartnerId } from '@/lib/auth';
+import { requireLivePartnerId } from '@/lib/partner-account-deletion';
 import { handleRouteError, ok, readJson, validationError } from '@/lib/api-response';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   try {
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const parsed = pushTokenSchema.safeParse(await readJson(req));
     if (!parsed.success) return validationError(parsed.error);
     const { token, platform } = parsed.data;
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
 /** DELETE /api/partner/push-token?token=… — stop pushing to this device (sign-out). */
 export async function DELETE(req: NextRequest) {
   try {
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const parsed = pushTokenSchema.safeParse({ token: req.nextUrl.searchParams.get('token') ?? '' });
     if (!parsed.success) return validationError(parsed.error);
 

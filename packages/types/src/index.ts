@@ -1797,6 +1797,8 @@ export interface AdminPartnerListItem {
   dateOfBirth?: string | null;
   /** Today is their birthday (IST) and their own bills get the birthday bonus (not when the date was changed in the last 30 days). */
   birthdayBonusToday?: boolean;
+  /** The partner deleted the account themselves: details erased, cannot be reactivated. */
+  deletedAt?: string | null;
 }
 
 /** Super Admin partner edit: activate / deactivate and classification. */
@@ -2164,6 +2166,50 @@ export interface PartnerLoginOtpResponse {
   resendAfterSec?: number;
   /** Only in development (or with ENABLE_DEV_OTP=true). */
   devOtp?: string;
+}
+
+// ============================================================================
+// Partner account deletion
+// ============================================================================
+
+/** The signed-in partner deletes their own account (Partner App). */
+export interface PartnerDeleteAccountPayload {
+  /** Must be the word DELETE, typed by the partner. */
+  confirm: 'DELETE';
+  /** Reason codes from PARTNER_DELETION_REASONS (optional). */
+  reasons?: string[];
+  comment?: string;
+}
+
+/** Website delete page: the registered mobile or email and the code sent to it, instead of a session. */
+export interface PartnerWebDeleteAccountPayload extends PartnerDeleteAccountPayload {
+  identifier: string;
+  otp: string;
+}
+
+export interface PartnerDeleteAccountResult {
+  deleted: true;
+  partnerCode: string;
+  deletedAt: string;
+}
+
+/** Super Admin: one deletion and why (no personal details are kept). */
+export interface AdminDeletionFeedbackItem {
+  id: ID;
+  partnerCode: string;
+  reasons: string[];
+  comment: string | null;
+  source: 'APP' | 'WEB';
+  balancePoints: number;
+  joinedAt: string;
+  createdAt: string;
+}
+
+export interface AdminDeletionFeedbackSummary {
+  total: number;
+  last30Days: number;
+  /** Times each reason code was picked. */
+  reasonCounts: Record<string, number>;
 }
 
 export interface PartnerLoginPayload {

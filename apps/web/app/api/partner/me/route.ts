@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { partnerProfileUpdateSchema } from '@lotmorewins/validation';
 import prisma from '@/lib/prisma';
 import { moveRequestedPayoutsToUpi } from '@/lib/cash-wallet';
-import { requirePartnerId } from '@/lib/auth';
+import { requireLivePartnerId } from '@/lib/partner-account-deletion';
 import { activeQrInclude, duplicatePartnerField, parseDateOnly, partnerSession, toDateOnly } from '@/lib/partners';
 import { fail, handleRouteError, ok, readJson, validationError } from '@/lib/api-response';
 
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   try {
     // Identity comes only from a verified partner token.
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const partner = await prisma.partner.findUnique({
       where: { id: partnerId },
       include: activeQrInclude,
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
  */
 export async function PATCH(req: NextRequest) {
   try {
-    const partnerId = requirePartnerId(req);
+    const partnerId = await requireLivePartnerId(req);
     const parsed = partnerProfileUpdateSchema.safeParse(await readJson(req));
     if (!parsed.success) return validationError(parsed.error);
     const input = parsed.data;
